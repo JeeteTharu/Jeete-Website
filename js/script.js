@@ -92,3 +92,37 @@ function animate() {
 }
 
 animate();
+
+const nepaliDateElement = document.getElementById('nepali-date');
+const nepalTimeElement = document.getElementById('nepal-time');
+
+if (nepaliDateElement && nepalTimeElement) {
+    const nepalDateFormatter = new Intl.DateTimeFormat('en-US', {
+        timeZone: 'Asia/Kathmandu',
+        year: 'numeric',
+        month: 'numeric',
+        day: 'numeric'
+    });
+    const nepalTimeFormatter = new Intl.DateTimeFormat('en-US', {
+        timeZone: 'Asia/Kathmandu',
+        hour: '2-digit',
+        minute: '2-digit',
+        second: '2-digit',
+        hour12: true
+    });
+
+    function updateNepaliDate() {
+        const dateParts = Object.fromEntries(
+            nepalDateFormatter.formatToParts(new Date())
+                .filter(part => part.type !== 'literal')
+                .map(part => [part.type, Number(part.value)])
+        );
+        const nepalLocalDate = new Date(dateParts.year, dateParts.month - 1, dateParts.day, 12);
+
+        nepaliDateElement.textContent = new NepaliDate(nepalLocalDate).format('DD ddd YYYY', 'np').trim();
+        nepalTimeElement.textContent = nepalTimeFormatter.format(new Date());
+    }
+
+    updateNepaliDate();
+    window.setInterval(updateNepaliDate, 1000);
+}
